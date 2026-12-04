@@ -1,0 +1,11 @@
+CREATE TABLE people(id TEXT PRIMARY KEY, campus TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, role TEXT NOT NULL, hash TEXT, university_id TEXT, UNIQUE(campus,email),UNIQUE(campus,university_id));
+CREATE TABLE sections(id TEXT PRIMARY KEY, campus TEXT NOT NULL, title TEXT NOT NULL, teacher TEXT NOT NULL);
+CREATE TABLE roster(section TEXT,student TEXT,PRIMARY KEY(section,student));
+CREATE TABLE exams(id TEXT PRIMARY KEY,section TEXT NOT NULL,title TEXT NOT NULL,start INTEGER NOT NULL,end INTEGER NOT NULL,instructions TEXT NOT NULL,questions TEXT NOT NULL,published INTEGER DEFAULT 0);
+CREATE TABLE attempts(exam TEXT,student TEXT,answers TEXT DEFAULT '{}',submitted INTEGER,revision INTEGER DEFAULT 0,marks REAL,PRIMARY KEY(exam,student));
+CREATE TABLE sessions(token TEXT PRIMARY KEY,person TEXT NOT NULL,expires INTEGER NOT NULL);
+CREATE TABLE sso(state TEXT PRIMARY KEY,verifier TEXT NOT NULL,expires INTEGER NOT NULL);
+CREATE TABLE audit(id INTEGER PRIMARY KEY,actor TEXT,event TEXT,subject TEXT,at INTEGER);
+CREATE INDEX exams_section ON exams(section);
+CREATE INDEX roster_student ON roster(student);
+CREATE INDEX attempts_student ON attempts(student);
