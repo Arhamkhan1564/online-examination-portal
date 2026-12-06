@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { api, password } from "./api.mjs";
+import { gradeBatch } from "./parallel/batch.mjs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 export function database(file) {
   const sqlite = new DatabaseSync(file);
@@ -45,6 +46,7 @@ export function database(file) {
   return { db, sqlite };
 }
 export function server(env) {
+  env = { GRADE_BATCH: gradeBatch, ...env };
   const html =
     '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ExamDesk | University examination portal</title><link rel="stylesheet" href="/style.css"><main id="root"></main><script src="/portal.js"></script></html>';
   const assets = {

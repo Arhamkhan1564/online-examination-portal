@@ -39,3 +39,7 @@ Opening time and closing time define one window for the whole section. The serve
     node exam/verify.mjs
 
 The test runs the shared backend behind a local HTTP server with an isolated in-memory SQLite database. It checks role and section boundaries, stale autosaves, deadline enforcement, grading and result publication. It sends concurrent open, save and submit requests from 200 distinct authenticated student sessions. Login bursts, sustained production traffic, campus Wi-Fi and real university SSO require environment-specific verification.
+
+## Parallel computing extension
+
+See [PARALLEL.md](PARALLEL.md) for OpenMP compilation, tests, benchmarks, limitations and viva preparation.

@@ -502,6 +502,9 @@ export async function api(request, env) {
           n + (q.type !== "written" && answers[i] === q.key ? q.points : 0),
         0,
       );
+    // Hosted runtime uses the sequential reference; local runtime injects OpenMP.
+    const batchScore = (rows) => env.GRADE_BATCH
+      ? env.GRADE_BATCH(qs, rows) : Promise.resolve(rows.map(score));
     if (role === "student") {
       if (!post || !["open", "save", "submit"].includes(path))
         error(403, "Permission denied.");
@@ -584,12 +587,14 @@ export async function api(request, env) {
         "SELECT a.*,p.name,p.email FROM attempts a JOIN people p ON p.id=a.student WHERE a.exam=? AND a.submitted IS NOT NULL ORDER BY p.name",
         exam.id,
       );
+      const answers = rows.map(r => JSON.parse(r.answers));
+      const scores = await batchScore(answers);
       return json({
         questions: qs,
-        rows: rows.map((r) => ({
+        rows: rows.map((r, i) => ({
           ...r,
-          answers: JSON.parse(r.answers),
-          objective: score(JSON.parse(r.answers)),
+          answers: answers[i],
+          objective: scores[i],
         })),
         total,
         published: exam.published,
@@ -632,17 +637,20 @@ export async function api(request, env) {
           "SELECT student,answers FROM attempts WHERE exam=? AND marks IS NULL",
           exam.id,
         );
-        if (rows.length)
+        if (rows.length) {
+          const scores = await batchScore(rows.map(r => JSON.parse(r.answers)));
+          // Only the server writes to the database; workers never mutate attempts.
           await db.batch(
-            rows.map((r) =>
+            rows.map((r, i) =>
               stmt(
-                "UPDATE attempts SET marks=? WHERE exam=? AND student=?",
-                score(JSON.parse(r.answers)),
+                "UPDATE attempts SET marks=? WHERE exam=? AND student=? AND marks IS NULL",
+                scores[i],
                 exam.id,
                 r.student,
               ),
             ),
           );
+        }
       }
       const result = await run(
         "UPDATE exams SET published=1 WHERE id=? AND NOT EXISTS(SELECT 1 FROM attempts WHERE exam=? AND marks IS NULL)",

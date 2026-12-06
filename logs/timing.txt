@@ -1,0 +1,2 @@
+rows=200 questions=100 threads=4 sequential_ms=0.010 parallel_ms=0.005 speedup=1.986 equal=yes
+rows=200000 questions=100 threads=4 sequential_ms=11.244 parallel_ms=5.531 speedup=2.033 equal=yes
